@@ -1,7 +1,10 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms'; // ✅ для ngModel
-import { Product } from '../shared/models/product';
+import { FormsModule } from '@angular/forms';
+import { Subject, takeUntil } from 'rxjs';
+
+import { Product as Item } from '../shared/models/product';
+import { DataService } from '../shared/models/data.service';
 import { ItemCardComponent } from '../item-card/item-card';
 
 @Component({
@@ -9,58 +12,43 @@ import { ItemCardComponent } from '../item-card/item-card';
   templateUrl: './items-list.html',
   styleUrls: ['./items-list.scss'],
   standalone: true,
-  imports: [CommonModule, FormsModule, ItemCardComponent], // ✅ FormsModule добавлен
+  imports: [CommonModule, FormsModule, ItemCardComponent],
 })
-export class ItemsListComponent {
-  searchTerm = '';  
+export class ItemsListComponent implements OnInit, OnDestroy {
+  searchTerm = '';
+  products: Item[] = [];
 
-  products: Product[] = [
-      {
-        model: 'iPhone 13',
-        brand: 'Apple',
-        description: 'Новітній iPhone з потужним процесором A15 Bionic.',
-        price: 999,
-      imageUrl: 'https://content1.rozetka.com.ua/goods/images/big/221026603.jpg',
-        memory: 256,
-        ram: 4,
-        os: 'iOS 15',
-        createdAt: new Date(),
-        isPopular: true
-      },
-      {
-        model: 'Galaxy S21',
-        brand: 'Samsung',
-        description: 'Флагман з яскравим AMOLED-дисплеєм та камерою 108MP.',
-        price: 899,
-        imageUrl: 'https://content.rozetka.com.ua/goods/images/big/371849810.jpg',
-        memory: 128,
-        ram: 8,
-        os: 'Android 12',
-        createdAt: new Date(),
-        isPopular: false
-      },
+  private readonly destroy$ = new Subject<void>();
 
-    {
-      model: 'Xiaomi Mi 11',
-      brand: 'Xiaomi',
-      description: 'Потужний смартфон з гарною автономністю та ціною.',
-      price: 499,
-      imageUrl: 'https://content1.rozetka.com.ua/goods/images/big/160643974.jpg',
-      memory: 128,
-      ram: 6,
-      os: 'Android 11',
-      createdAt: new Date()
-    }
-  ];
+  constructor(private dataService: DataService) { }
 
-  handleSelect(product: Product): void {
-    console.log('Обраний телефон:', product);
+  ngOnInit(): void {
+    // 2) подписка на Observable (текущий список из BehaviorSubject)
+    this.dataService.items$
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((items: Item[]) => {
+        this.products = items;
+      });
+
+    // 1) getItems() возвращает Observable через of()
+    // просто дергаем, чтобы инициировать начальное состояние
+    this.dataService.getItems()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe();
   }
 
-  get filteredProducts(): Product[] {
-    const term = this.searchTerm.trim().toLowerCase();
-    return this.products.filter(item =>
-      `${item.brand} ${item.model}`.toLowerCase().includes(term)
-    );
+  // 4) поле поиска отправляет запрос в сервис
+  onSearchChange(value: string): void {
+    this.searchTerm = value;
+    this.dataService.filterItems(value);
+  }
+
+  handleSelect(item: Item): void {
+    console.log('Обраний телефон:', item);
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 }

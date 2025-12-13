@@ -1,8 +1,11 @@
-<input type="text" [(ngModel)]="searchTerm" placeholder="Пошук телефону..." />
+<input type="text"
+       [(ngModel)]="searchTerm"
+       (ngModelChange)="onSearchChange($event)"
+       placeholder="Пошук телефону..." />
 
 <section class="items-row">
-  <app-item-card *ngFor="let p of filteredProducts"
+  <app-item-card *ngFor="let p of products"
                  [item]="p"
-                 (select)="handleSelect(p)">
+                 (select)="handleSelect($event)">
   </app-item-card>
 </section>
