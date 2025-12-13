@@ -3,6 +3,6 @@
 <section class="items-row">
   <app-item-card *ngFor="let p of filteredProducts"
                  [item]="p"
-                 (select)="handleSelect(p)">
+                 (select)="handleSelect($event)">
   </app-item-card>
 </section>

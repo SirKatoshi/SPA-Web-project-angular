@@ -14,7 +14,5 @@
   </ul>
 
   <p class="desc">{{ item.description }}</p>
-  <small class="meta">Додано: {{ item.createdAt | date:'mediumDate' }}</small>
-
-  <button (click)="select.emit(item)">Детальніше</button>
-</article>
+  <small class="meta">Додано: {{
+ item.createdAt | date

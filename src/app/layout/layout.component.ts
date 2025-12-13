@@ -6,7 +6,8 @@ import { ItemsListComponent } from '../items-list/items-list';
   selector: 'app-layout',
   standalone: true,
   imports: [RouterOutlet, ItemsListComponent],
-  templateUrl: './layout.component.html'
+  templateUrl: './layout.component.html',
+  styleUrls: ['./layout.component.scss']  // ✅ подключение SCSS
 })
 export class LayoutComponent {
   currentYear = new Date().getFullYear();
