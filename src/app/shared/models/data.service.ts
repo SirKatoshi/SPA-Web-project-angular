@@ -1,12 +1,12 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable, of } from 'rxjs';
-import { Product as Item } from './product';
+import { Product } from './product';
 
 @Injectable({ providedIn: 'root' })
 export class DataService {
-  // исходные (полные) данные
-  private readonly allItems: Item[] = [
+  private readonly allItems: Product[] = [
     {
+      id: 1,
       model: 'iPhone 13',
       brand: 'Apple',
       description: 'Новітній iPhone з потужним процесором A15 Bionic.',
@@ -16,9 +16,10 @@ export class DataService {
       ram: 4,
       os: 'iOS 15',
       createdAt: new Date(),
-      isPopular: true
+      isPopular: true,
     },
     {
+      id: 2,
       model: 'Galaxy S21',
       brand: 'Samsung',
       description: 'Флагман з яскравим AMOLED-дисплеєм та камерою 108MP.',
@@ -28,9 +29,10 @@ export class DataService {
       ram: 8,
       os: 'Android 12',
       createdAt: new Date(),
-      isPopular: false
+      isPopular: false,
     },
     {
+      id: 3,
       model: 'Xiaomi Mi 11',
       brand: 'Xiaomi',
       description: 'Потужний смартфон з гарною автономністю та ціною.',
@@ -40,29 +42,33 @@ export class DataService {
       ram: 6,
       os: 'Android 11',
       createdAt: new Date(),
-      isPopular: false
-    }
+      isPopular: false,
+    },
   ];
 
-  // 3) BehaviorSubject хранит текущий список (после фильтра тоже)
-  private readonly itemsSubject = new BehaviorSubject<Item[]>([...this.allItems]);
+  private readonly itemsSubject = new BehaviorSubject<Product[]>([...this.allItems]);
   readonly items$ = this.itemsSubject.asObservable();
 
-  // 1) getItems() -> Observable<Item[]> через of()
-  getItems(): Observable<Item[]> {
-    // одновременно “синхронизируем” BehaviorSubject стартовыми данными
+  // ✅ Повертаємо items$ щоб async pipe працював напряму,
+  // і не треба було підписуватись вручну
+  getItems(): Observable<Product[]> {
     this.itemsSubject.next([...this.allItems]);
-    return of([...this.allItems]);
+    return this.items$;
   }
 
-  // 4) фильтрация в сервисе + обновление BehaviorSubject
+  getItemById(id: number): Observable<Product | null> {
+    const item = this.allItems.find((x) => x.id === id) ?? null;
+    return of(item);
+  }
+
   filterItems(term: string): void {
     const q = (term ?? '').trim().toLowerCase();
-
-    const filtered = this.allItems.filter(item =>
-      `${item.brand} ${item.model}`.toLowerCase().includes(q)
+    if (!q) {
+      this.itemsSubject.next([...this.allItems]);
+      return;
+    }
+    this.itemsSubject.next(
+      this.allItems.filter((x) => `${x.brand} ${x.model}`.toLowerCase().includes(q))
     );
-
-    this.itemsSubject.next(filtered);
   }
 }

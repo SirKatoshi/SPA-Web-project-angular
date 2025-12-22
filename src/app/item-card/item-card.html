@@ -1,20 +1,20 @@
-<article class="card">
-  <!-- Бейдж Популярний -->
+<article class="card" appHoverHighlight>
   <div class="badge" *ngIf="item.isPopular">Популярний</div>
 
-  <img *ngIf="item.imageUrl" [src]="item.imageUrl" [alt]="item.brand + ' ' + item.model" />
+  <img [src]="item.imageUrl" [alt]="item.brand + ' ' + item.model" />
 
   <h3>{{ item.brand }} {{ item.model }}</h3>
-  <p class="price">{{ item.price | currency:'USD':'symbol':'1.0-0' }}</p>
+  <p>{{ item.price | currency:'USD':'symbol':'1.0-0' }}</p>
 
-  <ul class="specs">
-    <li><strong>Памʼять:</strong> {{ item.memory }} ГБ</li>
-    <li><strong>Оперативна памʼять:</strong> {{ item.ram }} ГБ</li>
-    <li><strong>ОС:</strong> {{ item.os }}</li>
-  </ul>
+  <p><b>Пам’ять:</b> {{ item.memory }} ГБ</p>
+  <p><b>Оперативна пам’ять:</b> {{ item.ram }} ГБ</p>
+  <p><b>ОС:</b> {{ item.os }}</p>
 
-  <p class="desc">{{ item.description }}</p>
-  <small class="meta">Додано: {{ item.createdAt | date:'mediumDate' }}</small>
+  <p class="desc">{{ item.description | truncate:90:'…' }}</p>
 
-  <button (click)="select.emit(item)">Детальніше</button>
+  <small>Додано: {{ item.createdAt | date:'mediumDate' }}</small>
+
+  <a class="details-link" [routerLink]="['/items', item.id]">
+    Детальніше
+  </a>
 </article>

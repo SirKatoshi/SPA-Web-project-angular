@@ -1,4 +1,5 @@
 export interface Product {
+  id: number;
   model: string;
   brand: string;
   description: string;
@@ -8,5 +9,5 @@ export interface Product {
   ram: number;
   os: string;
   createdAt: Date;
-  isPopular?: boolean; // <-- добавьте эту строку
+  isPopular?: boolean;
 }

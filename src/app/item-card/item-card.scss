@@ -60,18 +60,19 @@
   margin-top: 8px;
 }
 
-/* Кнопка */
-.card button {
+/* Ссылка вместо кнопки */
+.card .details-link {
   margin-top: 12px;
   padding: 6px 12px;
   background-color: #1976d2;
   color: #fff;
-  border: none;
   border-radius: 4px;
   cursor: pointer;
   align-self: flex-start;
+  text-decoration: none;
+  display: inline-block;
 }
 
-.card button:hover {
-  background-color: #125a9c;
-}
+  .card .details-link:hover {
+    background-color: #125a9c;
+  }

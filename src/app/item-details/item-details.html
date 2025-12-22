@@ -1,0 +1,27 @@
+<a class="back" routerLink="/items">← Назад до списку</a>
+
+<div *ngIf="isLoading">Завантаження...</div>
+
+<section *ngIf="!isLoading && !item">
+  <h2>Елемент не знайдено</h2>
+  <p>Перевір посилання або повернись до списку.</p>
+</section>
+
+<section *ngIf="!isLoading && item" class="details">
+  <img [src]="item.imageUrl" [alt]="item.brand + ' ' + item.model" />
+
+  <div>
+    <h2>{{ item.brand }} {{ item.model }}</h2>
+
+    <div class="price">
+      {{ item.price | currency:'USD':'symbol':'1.0-0' }}
+    </div>
+
+    <p><b>Пам’ять:</b> {{ item.memory }} ГБ</p>
+    <p><b>Оперативна пам’ять:</b> {{ item.ram }} ГБ</p>
+    <p><b>ОС:</b> {{ item.os }}</p>
+
+    <p class="desc">{{ item.description }}</p>
+    <small>Додано: {{ item.createdAt | date:'mediumDate' }}</small>
+  </div>
+</section>

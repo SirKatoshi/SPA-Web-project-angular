@@ -4,8 +4,7 @@
        placeholder="Пошук телефону..." />
 
 <section class="items-row">
-  <app-item-card *ngFor="let p of products"
-                 [item]="p"
-                 (select)="handleSelect($event)">
+  <app-item-card *ngFor="let p of ((products$ | async) ?? []); trackBy: trackById"
+                 [item]="p">
   </app-item-card>
 </section>
